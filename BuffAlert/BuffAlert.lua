@@ -926,7 +926,7 @@ driver:SetScript("OnEvent", function(_, event, a1, a2, ...)
     BuildMinimapButton()
     SyncSlots()
     graceUntil = GetTime() + 4
-    Print("로드됨. /ba 로 설정창을 엽니다.")
+    -- (0.2.3) 접속할 때마다 뜨던 "로드됨" 안내는 뺌(업데이트·문제가 있을 때만 알림, 2026-11-29 사용자 결정)
   elseif event == "PLAYER_ENTERING_WORLD" then
     graceUntil = GetTime() + 4
   elseif event == "PLAYER_REGEN_ENABLED" and db then

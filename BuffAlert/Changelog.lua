@@ -2,6 +2,9 @@
 if not SangsuPack or not SangsuPack.RegisterChangelog then return end
 
 SangsuPack:RegisterChangelog("BuffAlert", {
+  { ver = "0.2.3",
+    "접속할 때마다 뜨던 \"로드됨\" 안내를 없앴습니다. 설정창은 /ba로 엽니다.",
+  },
   { ver = "0.2.2",
     "사망음 길이를 28초에서 19초로 줄였습니다.",
   },
