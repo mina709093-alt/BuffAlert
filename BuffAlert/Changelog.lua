@@ -2,6 +2,9 @@
 if not SangsuPack or not SangsuPack.RegisterChangelog then return end
 
 SangsuPack:RegisterChangelog("BuffAlert", {
+  { ver = "0.2.4",
+    "설정창 모양을 퀘스트 길잡이(KQuestGuide)와 같은 모양으로 바꿨습니다. 청록 강조색 대신 어두운 바탕, 창 위 파랑·보라·주황 선, 차분한 강조색을 씁니다. 동작과 설정은 그대로입니다.",
+  },
   { ver = "0.2.3",
     "접속할 때마다 뜨던 \"로드됨\" 안내를 없앴습니다. 설정창은 /ba로 엽니다.",
   },

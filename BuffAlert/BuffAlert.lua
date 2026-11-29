@@ -12,16 +12,20 @@ local PADX, CW = 14, 312
 local ROWS = 9
 local ICON = 48
 
--- 상수 스타일 색 (상수팩 공통 색)
-local C_TEXT = { 0.93, 0.94, 0.96 }
-local C_MUTED = { 0.55, 0.60, 0.63 }
-local C_ACCENT = { 0.063, 0.816, 0.627 }
-local C_BG = { 0.035, 0.055, 0.065 }
-local C_PANEL = { 0.02, 0.035, 0.042 }
-local C_BTN, C_BTN_HI = { 0.055, 0.085, 0.10 }, { 0.08, 0.12, 0.14 }
-local C_SEL, C_SEL_HI = { 0.045, 0.32, 0.26 }, { 0.06, 0.40, 0.32 }
-local C_BTN_EDGE = { 0.20, 0.25, 0.28 }
-local BG_ALPHA = 0.92
+-- (0.2.4) 상수팩 공통 모양: KQuestGuide Skin.lua(KQG.Skin) 값과 같음. 값을 바꿀 때는 Skin.lua와 같이 고칩니다.
+--   KQuestGuide 없이도 동작하도록 값을 이 파일에 둡니다(KQG.Skin을 부르지 않음). 이름(C_*)은 예전 그대로입니다.
+--   C_PANEL·C_BTN·C_SEL은 바탕(BG) 위에 검정·흰색·강조색을 덧칠한 값(KQG 버튼·선택 모양)입니다.
+local C_TEXT = { 0.949, 0.933, 0.902 }      -- INK.text
+local C_MUTED = { 0.55, 0.51, 0.45 }        -- INK.off
+local C_ACCENT = { 0.72, 0.70, 0.66 }       -- ACCENT
+local C_BG = { 0.078, 0.078, 0.090 }        -- BG
+local C_BORDER = { 0.024, 0.024, 0.027 }    -- BORDER
+local C_PANEL = { 0.055, 0.055, 0.063 }     -- BG에 검정 30%
+local C_BTN, C_BTN_HI = { 0.133, 0.133, 0.145 }, { 0.189, 0.189, 0.199 }   -- BG에 흰색 6% / 12%
+local C_SEL, C_SEL_HI = { 0.258, 0.252, 0.250 }, { 0.309, 0.302, 0.295 }   -- BG에 ACCENT 28% / 36%
+local C_BTN_EDGE = { 0.20, 0.20, 0.215 }    -- 버튼 테두리·구분선 (중간 회색)
+local C_GRAD = { { 0.118, 0.565, 1 }, { 0.635, 0.369, 0.780 }, { 1, 0.604, 0.122 } } -- GRAD
+local BG_ALPHA = 0.95
 local C_RED = { 0.90, 0.25, 0.22 }
 local FONT_R = "Interface\\AddOns\\BuffAlert\\fonts\\MaruBuri-Regular.ttf"
 local FONT_B = "Interface\\AddOns\\BuffAlert\\fonts\\MaruBuri-Bold.ttf"
@@ -63,6 +67,16 @@ end
 local function Solid(tex, r, g, b, a)
   if tex.SetColorTexture then tex:SetColorTexture(r, g, b, a or 1)
   else tex:SetTexture("Interface\\Buttons\\WHITE8X8") tex:SetVertexColor(r, g, b, a or 1) end
+end
+-- 가로 그라데이션 (새 방식 SetGradient → 예전 방식 SetGradientAlpha → 안 되면 단색). KQG.Skin.Grad와 같음
+local function Grad(tex, c1, c2, a)
+  Solid(tex, 1, 1, 1, a)
+  local ok = false
+  if CreateColor then
+    ok = pcall(tex.SetGradient, tex, "HORIZONTAL", CreateColor(c1[1], c1[2], c1[3], a), CreateColor(c2[1], c2[2], c2[3], a))
+  end
+  if not ok then ok = pcall(tex.SetGradientAlpha, tex, "HORIZONTAL", c1[1], c1[2], c1[3], a, c2[1], c2[2], c2[3], a) end
+  if not ok then Solid(tex, c1[1], c1[2], c1[3], a) end
 end
 local function Muted(fs, size) SetF(fs, size or 11) fs:SetTextColor(C_MUTED[1], C_MUTED[2], C_MUTED[3]) return fs end
 
@@ -505,11 +519,13 @@ end
 local function ApplyBg()
   local f = frame
   if not f then return end
-  -- 투명도 0%일 때 상수 스타일 기본 진하기
+  -- 투명도 0%일 때 기본 진하기
   local a = 1 - (db.transp or 0) / 100
   Solid(f.bg, C_BG[1], C_BG[2], C_BG[3], BG_ALPHA * a)
-  for _, e in ipairs(f.edges) do Solid(e, 0, 0, 0, a) end
-  Solid(f.accent, C_ACCENT[1], C_ACCENT[2], C_ACCENT[3], a)
+  for _, e in ipairs(f.edges) do Solid(e, C_BORDER[1], C_BORDER[2], C_BORDER[3], a) end
+  -- 창 맨 위 파랑 → 보라 → 주황 선 (KQG.Skin.TopLine과 같은 모양)
+  Grad(f.accent, C_GRAD[1], C_GRAD[2], a)
+  Grad(f.accent2, C_GRAD[2], C_GRAD[3], a)
   Solid(f.line, C_BTN_EDGE[1], C_BTN_EDGE[2], C_BTN_EDGE[3], a)
 end
 
@@ -635,13 +651,17 @@ local function BuildFrame()
   f.bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 1)
   f.accent = f:CreateTexture(nil, "ARTWORK")
   f.accent:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
-  f.accent:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
+  f.accent:SetPoint("TOPRIGHT", f, "TOP", 0, -1)
   f.accent:SetHeight(3)
+  f.accent2 = f:CreateTexture(nil, "ARTWORK")
+  f.accent2:SetPoint("TOPLEFT", f, "TOP", 0, -1)
+  f.accent2:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
+  f.accent2:SetHeight(3)
 
   local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, -12)
   SetF(title, 16, true)
-  title:SetTextColor(C_TEXT[1], C_TEXT[2], C_TEXT[3])
+  title:SetTextColor(1, 1, 1)
   title:SetText("버프 알림")
   local x = IconButton(f, "X", 15, C_MUTED, function() f:Hide() end)
   x:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -10)
