@@ -2,6 +2,10 @@
 if not SangsuPack or not SangsuPack.RegisterChangelog then return end
 
 SangsuPack:RegisterChangelog("BuffAlert", {
+  { ver = "0.3.0",
+    "아제로스 비서(AzerothCompanion)가 설치되어 있으면 /비서 화면에 알림음·사망음 켬/끔이 한 줄 나오고, 비서 모듈 목록에 붙습니다. 이 애드온의 기능은 그대로입니다.",
+    "비서가 없으면 지금과 똑같이 혼자 동작합니다.",
+  },
   { ver = "0.2.4",
     "설정창 모양을 퀘스트 길잡이(KQuestGuide)와 같은 모양으로 바꿨습니다. 청록 강조색 대신 어두운 바탕, 창 위 파랑·보라·주황 선, 차분한 강조색을 씁니다. 동작과 설정은 그대로입니다.",
   },
