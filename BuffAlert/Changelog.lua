@@ -2,6 +2,9 @@
 if not SangsuPack or not SangsuPack.RegisterChangelog then return end
 
 SangsuPack:RegisterChangelog("BuffAlert", {
+  { ver = "0.3.1",
+    "11월 19일 게임 패치 뒤 서버 이름이 빈 글로 나와서 캐릭터별 버프 목록이 예전 목록과 따로 쌓이던 문제를 고쳤습니다. 접속할 때 한 번, 예전 목록을 지금 목록의 빈 칸에 채웁니다. 예전 목록은 지우지 않습니다.",
+  },
   { ver = "0.3.0",
     "아제로스 비서(AzerothCompanion)가 설치되어 있으면 /비서 화면에 알림음·사망음 켬/끔이 한 줄 나오고, 비서 모듈 목록에 붙습니다. 이 애드온의 기능은 그대로입니다.",
     "비서가 없으면 지금과 똑같이 혼자 동작합니다.",

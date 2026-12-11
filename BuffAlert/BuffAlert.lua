@@ -142,6 +142,49 @@ local function CharKey()
   local r = GetRealmName and GetRealmName() or ""
   return n .. "-" .. r
 end
+
+-- (0.3.1) 캐릭터 키 정리: 2026-11-19 패치부터 서버 이름이 빈 글이라 키가 "이름-"으로 바뀜.
+-- 접속 때 한 번, 예전 키("이름-<서버>")가 딱 하나면 그 내용을 새 키의 빈 칸에만 채움.
+-- 새 키 값은 그대로, 예전 키는 지우지 않음. 한 번만(db.keyFold), 예전 키가 둘 이상이면 안 합침.
+local function FoldFill(dst, src, depth)
+  for k, v in pairs(src) do
+    if dst[k] == nil then
+      if type(v) == "table" then dst[k] = {}; if depth < 12 then FoldFill(dst[k], v, depth + 1) end
+      else dst[k] = v end
+    elseif type(dst[k]) == "table" and type(v) == "table" and depth < 12 then
+      FoldFill(dst[k], v, depth + 1)
+    end
+  end
+end
+
+local function FoldCharKey()
+  if type(db) ~= "table" or type(db.chars) ~= "table" then return nil end
+  local okr, realm = pcall(function() return GetRealmName and GetRealmName() end)
+  if not okr or type(realm) ~= "string" or realm ~= "" then return nil end
+  local okn, name = pcall(UnitName, "player")
+  if not okn or type(name) ~= "string" or name == "" then return nil end
+  if issecretvalue then
+    local oks, s = pcall(issecretvalue, name)
+    if not oks or s then return nil end
+  end
+  local prefix = name .. "-"
+  if type(db.keyFold) ~= "table" then db.keyFold = {} end
+  local done = db.keyFold.chars
+  if type(done) == "table" and done[prefix] then return nil end
+  local found
+  for k, v in pairs(db.chars) do
+    if type(k) == "string" and #k > #prefix and k:sub(1, #prefix) == prefix and type(v) == "table" then
+      if found then return "many" end
+      found = k
+    end
+  end
+  if not found then return nil end
+  if type(db.chars[prefix]) ~= "table" then db.chars[prefix] = {} end
+  FoldFill(db.chars[prefix], db.chars[found], 0)
+  if type(done) ~= "table" then done = {}; db.keyFold.chars = done end
+  done[prefix] = found
+  return found
+end
 local function List()
   db.chars = db.chars or {}
   local k = CharKey()
@@ -941,6 +984,7 @@ driver:SetScript("OnEvent", function(_, event, a1, a2, ...)
   if event == "PLAYER_LOGIN" then
     BuffAlertDB = BuffAlertDB or {}
     db = BuffAlertDB
+    pcall(FoldCharKey)
     BuildAlerts()
     BuildFrame()
     BuildMinimapButton()
