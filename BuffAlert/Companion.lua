@@ -1,7 +1,8 @@
 -- (0.3.0) 아제로스 비서 코어(AzerothCompanion)에 "연결"만 합니다.
 --   · 코어가 없으면 아무것도 하지 않습니다. 이 애드온은 지금처럼 혼자 동작합니다.
---   · 코어가 있으면: 모듈 "BuffAlert"(옵션, 끌 수 없음 toggle = false), /비서 상태 줄 한 줄
---   · 끄기는 아직 지원하지 않습니다(기존 애드온 끄기는 나중에 한꺼번에, 2026-12-05 사용자 결정). 코어 설정 창에 [항상]으로 보입니다.
+--   · 코어가 있으면: 모듈 "BuffAlert"(옵션), /비서 상태 줄 한 줄
+--   · (0.5.0) 모듈 끔 = 기능도 쉼: 버프 감시·알림 아이콘·알림음·사망음(BuffAlert.lua NS.SetCompanionOff).
+--     설정 창·명령·저장 자료는 그대로. 코어가 없으면 끌 방법이 없으니 항상 켜져 있습니다.
 --   · 코어는 PLAYER_LOGIN 때 찾습니다(로드 순서에 기대지 않음). 상태 줄은 저장 자료를 읽기만 합니다.
 --   · 새 전역·새 저장 칸은 만들지 않습니다. 모든 코어 호출은 pcall.
 local ADDON, NS = ...
@@ -34,8 +35,10 @@ end
 -- /비서 상태 줄: 알림음·사망음 켬/끔
 local function statusLines()
   local db = rawget(_G, "BuffAlertDB")
-  if type(db) ~= "table" then return { "버프 알림 " .. version() } end
-  return { string.format("버프 알림 %s: 알림음 %s · 사망음 %s", version(), onoff(db.sound ~= false), onoff(db.deathSound ~= false)) }
+  local off = type(NS) == "table" and NS.IsCompanionOff and NS.IsCompanionOff()
+  if type(db) ~= "table" then return { "버프 알림 " .. version() .. (off and " (꺼짐: 기능 쉬는 중)" or "") } end
+  return { string.format("버프 알림 %s: 알림음 %s · 사망음 %s%s", version(), onoff(db.sound ~= false), onoff(db.deathSound ~= false),
+    off and " (꺼짐: 기능 쉬는 중)" or "") }
 end
 
 -- (0.4.0) 비서 창(코어 0.2.0): [열기] = 설정 창(미니맵 단추 클릭과 같음)
@@ -62,6 +65,11 @@ local function watchMinimap(ac)
   if C_Timer and C_Timer.After then C_Timer.After(1, function() pcall(applyMinimap, ac) end) end
 end
 
+-- (0.5.0) 켬·끔 바꾸기
+local function setOff(off)
+  if type(NS) == "table" and NS.SetCompanionOff then pcall(NS.SetCompanionOff, off) end
+end
+
 local function connect()
   local ac = core()
   if not ac then return end
@@ -69,10 +77,16 @@ local function connect()
     title = "버프 알림",
     kind = "option",
     addon = ADDON,
-    toggle = false, -- 끄기 미지원: 설정 창에 [항상] (코어 0.1.4)
+    onEnable = function() setOff(false) end, -- (0.5.0)
+    onDisable = function() setOff(true) end,
     open = openMain, -- (0.4.0) 코어 0.2.0 비서 창 [열기]. 옛 코어는 이 칸을 무시
     slash = "/버프, /ba",
   })
+  -- 코어는 접속 때 꺼진 모듈의 onDisable을 부르지 않으므로 여기서 직접 확인
+  if type(ac.IsEnabled) == "function" then
+    local okE, on = pcall(ac.IsEnabled, ADDON)
+    if okE and on == false then setOff(true) end
+  end
   if type(ac.AddStatus) == "function" then pcall(ac.AddStatus, ADDON, statusLines, 82) end
   watchMinimap(ac)
 end

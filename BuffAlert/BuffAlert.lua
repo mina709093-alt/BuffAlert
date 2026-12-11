@@ -8,6 +8,7 @@
 --   /ba minimap    미니맵 아이콘 표시/숨김
 
 local ADDON = "BuffAlert"
+local NS = select(2, ...) -- (0.5.0) Companion.lua와 같이 쓰는 표(비서에서 끄기)
 local PADX, CW = 14, 312
 local ROWS = 9
 local ICON = 48
@@ -41,6 +42,7 @@ local graceUntil = 0
 local lastSound = 0
 local offset = 0
 local needEval = true
+local companionOff = false -- (0.5.0) 아제로스 비서에서 끄면 참: 감시·알림 아이콘·알림음·사망음이 쉼
 local missingNow = {}
 local lostFlag = {}     -- 버프 이름 -> 제거 이벤트를 받은 시각
 local recastAt = {}     -- 버프 이름 -> 내가 그 주문을 마지막으로 쓴 시각
@@ -915,13 +917,25 @@ end
 local driver = CreateFrame("Frame")
 local acc = 0
 driver:SetScript("OnUpdate", function(_, el)
-  if not db then return end
+  if not db or companionOff then return end
   acc = acc + (el or arg1 or 0)
   if acc < 0.3 and not needEval then return end
   acc = 0
   pcall(Evaluate)
   if frame and frame:IsShown() then pcall(RefreshUI) end
 end)
+
+-- (0.5.0) 비서에서 켬·끔. 알림 아이콘은 보안 단추라 숨기지 않고(전투 중 불가) 투명하게 두고 클릭 차단막을 씌웁니다.
+--   이 막은 보안 프레임이 아니라 전투 중에도 됩니다. 버프 목록·설정 같은 저장 자료는 그대로입니다.
+if type(NS) == "table" then
+  NS.SetCompanionOff = function(off)
+    off = off and true or false
+    if companionOff == off then return end
+    companionOff = off
+    if off then pcall(ShowAlerts, {}) else needEval = true end
+  end
+  NS.IsCompanionOff = function() return companionOff end
+end
 
 local function OnAura(info)
   needEval = true
@@ -1000,7 +1014,7 @@ driver:SetScript("OnEvent", function(_, event, a1, a2, ...)
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" and db then
     local sid = ...
     pcall(OnCast, sid)
-  elseif event == "PLAYER_DEAD" and db then
+  elseif event == "PLAYER_DEAD" and db and not companionOff then
     if db.deathSound ~= false then PlayDeathSound() end
   end
 end)

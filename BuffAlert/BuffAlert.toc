@@ -1,7 +1,7 @@
 ## Interface: 16001
-## Title: 버프 알림 (BuffAlert)
+## Title: 아제로스 비서 |cff66ccff버프 알림|r
 ## Notes: 내가 쓴 버프를 읽어 두었다가 사라지면 아이콘과 알림음으로 알려줍니다.
-## Version: 0.4.0
+## Version: 0.5.0
 ## Category: 상수팩
 ## SavedVariables: BuffAlertDB, SangsuPackDB
 
