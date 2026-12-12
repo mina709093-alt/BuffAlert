@@ -1,11 +1,12 @@
 ## Interface: 16001
 ## Title: 아제로스 비서 |cff66ccff버프 알림|r
 ## Notes: 내가 쓴 버프를 읽어 두었다가 사라지면 아이콘과 알림음으로 알려줍니다.
-## Version: 0.5.0
+## Version: 0.8.1
 ## Category: 상수팩
 ## SavedVariables: BuffAlertDB, SangsuPackDB
 
 SangsuPack.lua
 BuffAlert.lua
+KitPage.lua
 Companion.lua
 Changelog.lua

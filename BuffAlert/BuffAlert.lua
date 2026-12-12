@@ -612,6 +612,13 @@ local function RefreshUI()
   frame.tlabel:SetText("투명도 " .. (db.transp or 0) .. "%")
 end
 
+-- (0.8.0) 설정 창 열기·닫기. 통합 창 카드 페이지(KitPage.lua)를 쓰는 중이면 그 페이지를 열고 닫음
+local function ToggleFrame()
+  if type(NS) == "table" and NS.KitToggle and NS.KitToggle() then return end
+  if not frame then return end
+  if frame:IsShown() then frame:Hide() else frame:Show() end
+end
+
 local function Reset()
   for k in pairs(state) do state[k] = nil end
   needEval = true
@@ -712,6 +719,7 @@ local function BuildFrame()
   x:SetPoint("TOPRIGHT", f, "TOPRIGHT", -10, -10)
 
   local desc = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  f.desc = desc
   desc:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, -40)
   desc:SetWidth(CW)
   desc:SetJustifyH("LEFT")
@@ -822,7 +830,8 @@ local function BuildFrame()
     sl:SetOrientation("HORIZONTAL")
     sl:SetWidth(220)
     sl:SetHeight(16)
-    sl:SetPoint("TOPLEFT", f, "TOPLEFT", PADX + 86, ty + 4)
+    sl:SetPoint("TOPLEFT", f.tlabel, "TOPLEFT", 86, 4) -- (0.7.0) 글 기준(넓은 배치에서 같이 옮겨짐)
+    f.slider = sl
     sl:SetMinMaxValues(0, 100)
     sl:SetValueStep(5)
     local tr = sl:CreateTexture(nil, "BACKGROUND")
@@ -844,12 +853,77 @@ local function BuildFrame()
       ApplyBg()
     end)
   end)
+  -- (0.7.0) 넓은 배치(통합 창 설정 › 알림)에서만 보이는 오른쪽 칸 제목
+  f.setHead = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  SetF(f.setHead, 13, true)
+  f.setHead:SetTextColor(C_TEXT[1], C_TEXT[2], C_TEXT[3])
+  f.setHead:SetText("소리 · 아이콘")
+  f.setHead:Hide()
   f:SetHeight(-ty + 30)
   f:SetScript("OnShow", function() RefreshUI() end)
   f:Hide()
   frame = f
   ApplyBg()
 end
+
+-- (0.7.0) 통합 창(설정 › 알림) 안 넓은 배치 ----------------------------------------
+-- AGENTS.md 0절 "큰 화면에 작은 창을 띄우지 않기": 340폭 창을 배율로 줄여 왼쪽에 두지 않고 페이지 전체에 폄.
+--   왼쪽 = 설명·설정 단추·관리 중인 버프 목록(페이지 폭에 맞춰 넓어짐), 오른쪽 = 소리·아이콘 설정(312폭).
+--   떼면(따로 뜬 창) 원래 340폭 세로 배치로 되돌림
+local wide = false
+local function PlaceSettings(f)
+  local by = -144 - ROWS * 28 - 8
+  local ty = by - 96
+  local rx = -(PADX + CW) -- 오른쪽 칸 왼쪽 끝 (창 오른쪽 기준)
+  f.bSound:ClearAllPoints()
+  f.bDeath:ClearAllPoints()
+  f.bMove:ClearAllPoints()
+  f.tlabel:ClearAllPoints()
+  f.head:ClearAllPoints()
+  f.empty:ClearAllPoints()
+  f.desc:ClearAllPoints()
+  f.desc:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, -40)
+  f.head:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, -122)
+  f.empty:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, -150)
+  if wide then
+    f.desc:SetPoint("TOPRIGHT", f, "TOPRIGHT", -PADX, -40)
+    f.empty:SetPoint("TOPRIGHT", f, "TOPRIGHT", rx - 24, -150)
+    f.setHead:ClearAllPoints()
+    f.setHead:SetPoint("TOPLEFT", f, "TOPRIGHT", rx, -122)
+    f.setHead:Show()
+    f.bSound:SetPoint("TOPLEFT", f, "TOPRIGHT", rx, -144)
+    f.bDeath:SetPoint("TOPLEFT", f, "TOPRIGHT", rx, -178)
+    f.bMove:SetPoint("TOPLEFT", f, "TOPRIGHT", rx, -212)
+    f.tlabel:SetPoint("TOPLEFT", f, "TOPRIGHT", rx, -254)
+  else
+    f.desc:SetWidth(CW)
+    f.empty:SetWidth(CW)
+    f.setHead:Hide()
+    f.bSound:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, by)
+    f.bDeath:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, by - 30)
+    f.bMove:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, by - 60)
+    f.tlabel:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, ty)
+  end
+  for i, row in ipairs(f.rows) do
+    local y = -144 - (i - 1) * 28
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", f, "TOPLEFT", PADX, y)
+    if wide then row:SetPoint("TOPRIGHT", f, "TOPRIGHT", rx - 24, y) else row:SetWidth(CW) end
+  end
+end
+
+function NS.SetWide(on)
+  wide = on and true or false
+  if frame then
+    PlaceSettings(frame)
+    -- 창 바탕·테두리·위 선은 통합 창 바탕(B안)을 쓰도록 숨김
+    for _, t in ipairs({ frame.bg, frame.accent, frame.accent2 }) do t:SetShown(not wide) end
+    for _, t in ipairs(frame.edges) do t:SetShown(not wide) end
+    RefreshUI()
+  end
+  return wide
+end
+function NS.IsWide() return wide end -- 시험용
 
 -- 미니맵 버튼 --------------------------------------------------------------------
 
@@ -884,7 +958,7 @@ local function BuildMinimapButton()
   border:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
   b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
   b:SetScript("OnClick", function()
-    if frame:IsShown() then frame:Hide() else frame:Show() end
+    ToggleFrame()
   end)
   b:SetScript("OnDragStart", function(f) f = f or this f.dragging = true GameTooltip:Hide() end)
   b:SetScript("OnDragStop", function(f) f = f or this f.dragging = false end)
@@ -1052,6 +1126,36 @@ SlashCmdList["BUFFALERT"] = function(msg)
     if db.mmHide then mm:Hide() else mm:Show() end
     Print(db.mmHide and "미니맵 아이콘을 숨겼습니다." or "미니맵 아이콘을 표시합니다.")
   else
-    if frame:IsShown() then frame:Hide() else frame:Show() end
+    ToggleFrame()
   end
+end
+
+-- (0.8.0) 통합 창 설정 › 알림 카드 페이지(KitPage.lua)가 쓰는 읽기·조작 함수. 동작은 예전 설정 창 단추와 같습니다(새 저장 칸 없음).
+if type(NS) == "table" then
+  NS.API = {
+    DB = function() return db end,
+    List = function() return List() end,
+    State = function(name) return state[name] end,
+    Missing = function() return missingNow end,
+    SetFromCurrent = function(add) SetFromCurrent(add) end,
+    ClearAll = function() ClearAll() end,
+    Remove = function(e)
+      if InCombat() then Print("전투 중에는 목록을 바꿀 수 없습니다.") return false end
+      local list = List()
+      for k = 1, #list do if list[k] == e then table.remove(list, k) break end end
+      state[e.name] = nil
+      needEval = true
+      SyncSlots()
+      return true
+    end,
+    SetSound = function(on) db.sound = on and true or false end,
+    SetRepeat = function(on) db.repeatSound = on and true or nil end,
+    SetDeath = function(on) db.deathSound = on and true or false if not on then StopDeathSound() end end,
+    SetMove = function(on) db.unlocked = on and true or nil ShowAlerts(missingNow) end,
+    PlayAlert = function() PlayAlert() end,
+    PlayDeath = function()
+      if not PlayDeathSound() then Print("사망음을 재생하지 못했습니다. 새 음원 파일은 게임을 완전히 껐다 켜야 인식됩니다.") end
+    end,
+    InCombat = function() return InCombat() and true or false end,
+  }
 end

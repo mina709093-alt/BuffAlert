@@ -43,6 +43,7 @@ end
 
 -- (0.4.0) 비서 창(코어 0.2.0): [열기] = 설정 창(미니맵 단추 클릭과 같음)
 local function openMain()
+  if type(NS) == "table" and NS.KitToggle and NS.KitToggle() then return end -- (0.8.0) 카드 페이지
   local f = rawget(_G, "BuffAlertFrame")
   if type(f) == "table" and f.SetShown then f:SetShown(not f:IsShown()) end
 end
@@ -89,6 +90,22 @@ local function connect()
   end
   if type(ac.AddStatus) == "function" then pcall(ac.AddStatus, ADDON, statusLines, 82) end
   watchMinimap(ac)
+  -- (0.6.0) 통합 메인 창 2단계(코어 0.4.1+): 설정 창을 메인 창 설정 › 알림 페이지 안에 띄움.
+  --   /버프·미니맵 단추 등 여는 방법은 그대로이고, 창이 열리면 코어가 메인 창의 그 페이지로 옮겨 붙입니다.
+  --   경고 아이콘(BuffAlertIcons)은 화면에 따로 그대로. 예전 창 스위치면 예전처럼 따로 뜸.
+  -- (0.8.0) 코어 공통 페이지 틀(Kit, 코어 0.5.0+)이 있으면 예전 창을 붙이지 않고 카드 페이지(KitPage.lua)
+  if type(NS) == "table" and NS.KitPage and NS.KitPage.KitOf(ac) then
+    NS.KitPage.Register(ac)
+  elseif type(ac.EmbedWindow) == "function" then
+    pcall(ac.EmbedWindow, {
+      cat = "settings", id = "alerts", title = "알림", order = 30, module = ADDON,
+      frame = "BuffAlertFrame", top = 34, -- 제목 줄(설명 글 -40 위)만큼 올림
+      -- (0.7.0) 배율로 줄인 340폭 창 대신 페이지 전체에 넓은 배치(왼쪽 목록, 오른쪽 소리·아이콘, BuffAlert.lua NS.SetWide)
+      fit = false,
+      onDock = function(_, on) if type(NS) == "table" and NS.SetWide then NS.SetWide(on) end end,
+      open = function() local f = rawget(_G, "BuffAlertFrame") if type(f) == "table" then f:Show() end end,
+    })
+  end
 end
 
 local ev = CreateFrame("Frame")
