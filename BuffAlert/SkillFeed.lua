@@ -26,7 +26,8 @@ local SF = {}
 NS.SkillFeed = SF
 
 -- (0.10.4) 기본 위치·크기 = 사용자가 게임에서 맞춘 값(2026-12-13). 이미 저장된 값은 그대로 둠
-local DEF = { on = false, scale = 0.85, max = 6, hold = 5, combat = false, merge = true, x = 201, y = 63, known = true, cd = true }
+-- (0.10.5) 처음부터 켜짐(사용자 결정 2026-12-13)
+local DEF = { on = true, scale = 0.85, max = 6, hold = 5, combat = false, merge = true, x = 201, y = 63, known = true, cd = true }
 -- (0.10.2) 사용자 화면에서 행동 단추(약 31px)만큼 커 보여 줄였음: 배율 1에서 줄 26, 아이콘 20
 local ROW_H, ROW_GAP, ICON, ROW_W, PAD, RAD = 26, 4, 20, 160, 4, 5
 local IN_T, OUT_T, FAST_T, POP_T = 0.25, 1.2, 0.7, 0.16
@@ -175,6 +176,9 @@ local function DB()
   end
   if type(root.skillFeed) ~= "table" then root.skillFeed = {} end
   local t = root.skillFeed
+  -- (0.10.5) 한 번만: 0.10.4까지는 기본값 "끔"이 저장돼 있어 새 기본(켬)으로 바꿈.
+  --   onUser = 사용자가 켬·끔을 직접 골랐는지(SF.Set). 값이 있으면 on은 건드리지 않음.
+  if t.onUser == nil then t.on, t.onUser = true, false end
   for k, v in pairs(DEF) do if t[k] == nil then t[k] = v end end
   return t
 end
@@ -585,6 +589,7 @@ function SF.IsOn() return d and d.on and true or false end
 function SF.Set(key, v)
   if not d then return end
   d[key] = v
+  if key == "on" then d.onUser = true end
   if key == "on" or key == "scale" then Apply() end
   if key == "max" then Trim() end
   if key == "cd" and not v then

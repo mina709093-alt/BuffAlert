@@ -2,6 +2,9 @@
 if not SangsuPack or not SangsuPack.RegisterChangelog then return end
 
 SangsuPack:RegisterChangelog("BuffAlert", {
+  { ver = "0.10.5",
+    "스킬 알림이 처음부터 켜집니다. 원하지 않으면 설정 › 알림에서 끄세요. 이번 업데이트부터는 직접 끄면 계속 꺼져 있습니다.",
+  },
   { ver = "0.10.4",
     "스킬 알림 기본 위치·크기·설정을 바꿨습니다(처음 쓰는 분 기준).",
   },

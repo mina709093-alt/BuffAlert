@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: 아제로스 비서 |cff66ccff버프 알림|r
-## Notes: 내가 쓴 버프를 읽어 두었다가 사라지면 아이콘과 알림음으로 알려줍니다. 스킬을 쓰면 아이콘과 이름을 잠깐 띄우는 스킬 알림(설정에서 켬)도 있습니다.
-## Version: 0.10.4
+## Notes: 내가 쓴 버프를 읽어 두었다가 사라지면 아이콘과 알림음으로 알려줍니다. 스킬을 쓰면 아이콘과 이름을 잠깐 띄우는 스킬 알림(설정에서 끌 수 있음)도 있습니다.
+## Version: 0.10.5
 ## Category: 상수팩
 ## SavedVariables: BuffAlertDB, SangsuPackDB
 
