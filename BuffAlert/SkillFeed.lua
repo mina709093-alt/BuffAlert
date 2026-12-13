@@ -25,7 +25,8 @@ if type(NS) ~= "table" then return end
 local SF = {}
 NS.SkillFeed = SF
 
-local DEF = { on = false, scale = 1, max = 6, hold = 5, combat = false, merge = true, x = 150, y = -90, known = true, cd = true }
+-- (0.10.4) 기본 위치·크기 = 사용자가 게임에서 맞춘 값(2026-12-13). 이미 저장된 값은 그대로 둠
+local DEF = { on = false, scale = 0.85, max = 6, hold = 5, combat = false, merge = true, x = 201, y = 63, known = true, cd = true }
 -- (0.10.2) 사용자 화면에서 행동 단추(약 31px)만큼 커 보여 줄였음: 배율 1에서 줄 26, 아이콘 20
 local ROW_H, ROW_GAP, ICON, ROW_W, PAD, RAD = 26, 4, 20, 160, 4, 5
 local IN_T, OUT_T, FAST_T, POP_T = 0.25, 1.2, 0.7, 0.16
@@ -183,7 +184,7 @@ end
 
 local function PlaceFeed()
   if not feed or not d then return end
-  pcall(feed.SetScale, feed, tonumber(d.scale) or 1)
+  pcall(feed.SetScale, feed, tonumber(d.scale) or DEF.scale)
   local ue = UIParent:GetEffectiveScale() or 1
   local fe = feed:GetEffectiveScale() or 1
   if fe <= 0 then fe = 1 end

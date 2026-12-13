@@ -2,6 +2,9 @@
 if not SangsuPack or not SangsuPack.RegisterChangelog then return end
 
 SangsuPack:RegisterChangelog("BuffAlert", {
+  { ver = "0.10.4",
+    "스킬 알림 기본 위치·크기·설정을 바꿨습니다(처음 쓰는 분 기준).",
+  },
   { ver = "0.10.3",
     "위치를 옮길 때 비서 창이 숨고, [위치 고정]을 누르면 고정되며 다시 열립니다. (알림 아이콘, 스킬 알림)",
   },
