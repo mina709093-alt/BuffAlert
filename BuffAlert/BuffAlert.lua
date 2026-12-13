@@ -1121,6 +1121,9 @@ SlashCmdList["BUFFALERT"] = function(msg)
     end
   elseif msg == "사망음 정지" or msg == "death stop" then
     StopDeathSound()
+  elseif msg:find("^스킬") or msg:find("^skill") then
+    -- (0.9.0) 스킬 사용 알림(SkillFeed.lua): /버프 스킬 [켜기|끄기|이동|시험|처음]
+    if type(NS) == "table" and NS.SkillFeed then NS.SkillFeed.Slash((msg:gsub("^%S+%s*", ""))) end
   elseif msg == "minimap" then
     db.mmHide = not db.mmHide
     if db.mmHide then mm:Hide() else mm:Show() end
